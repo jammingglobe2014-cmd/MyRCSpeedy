@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    match /speedRecords/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','name','speed','sats','dev','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.speed is number
+        && request.resource.data.speed > 0 && request.resource.data.speed <= 350
+        && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+
+    match /dragRecords/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','name','et','trap','sats','dev','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.et is number
+        && request.resource.data.et >= 2 && request.resource.data.et <= 30
+        && request.resource.data.trap is number
+        && request.resource.data.trap >= 0 && request.resource.data.trap <= 350
+        && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
